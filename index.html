@@ -109,6 +109,7 @@ let CATS=[...BASE],want=null;
 const $=id=>document.getElementById(id);
 let fold=new Set();try{fold=new Set(JSON.parse(localStorage.getItem("vse-fold")||"[]"))}catch(e){}
 let isLocal=false,all=[],trash=[],showTrash=false,confirmClear=false,notes=[],col=null,cur=BASE[0],editing=null,moveFor=null,delFor=null,renFor=null,openId=null,savedId=null;
+const hiddenTabs=()=>new Set(all.filter(n=>n.tabHide).map(n=>n.name));
 const fail=m=>{$("status").textContent=m};
 const mini=(t,fn,cls)=>{const b=document.createElement("button");b.type="button";b.className="mini"+(cls?" "+cls:"");b.textContent=t;b.onclick=fn;return b};
 function picker(list,btnText,apply){
@@ -147,7 +148,11 @@ function renderTrash(){
     c.append(t,r);list.append(c)}}
 function render(){
   notes=all.filter(n=>!n.del);trash=all.filter(n=>n.del);
-  CATS=[...BASE];for(const n of all)if(n.tabDef&&!n.del&&typeof n.name==="string"&&!CATS.some(c=>c.toLowerCase()===n.name.toLowerCase()))CATS.push(n.name);
+  {const hid=hiddenTabs(),defs=all.filter(n=>n.tabDef&&!n.del&&typeof n.name==="string"),low=new Set(),out=[];
+   const put=c=>{if(!low.has(c.toLowerCase())){low.add(c.toLowerCase());out.push(c)}};
+   BASE.forEach((c,i)=>{if(!hid.has(c))put(c);else{const d=defs.find(d=>d.slot===i);if(d)put(d.name)}});
+   for(const d of defs)if(d.slot===undefined)put(d.name);
+   CATS=out}
   if(want&&CATS.includes(want)){cur=want;want=null}
   if(!CATS.includes(cur))cur=CATS[0];
   const tabs=$("cats");tabs.textContent="";
@@ -157,7 +162,7 @@ function render(){
     b.onclick=()=>{cur=c;showTrash=false;$("s").value="";$("ns").hidden=true;$("nt").hidden=true;$("rn").hidden=true;$("tc").hidden=true;$("q").value="";render()};tabs.append(b)}
   const plus=document.createElement("button");plus.type="button";plus.className="tab";plus.textContent="+";plus.title="Новая вкладка";plus.setAttribute("aria-label","Новая вкладка");
   plus.onclick=()=>{$("nt").hidden=!$("nt").hidden;if(!$("nt").hidden)$("tn").focus()};tabs.append(plus);
-  $("dt").hidden=$("rt").hidden=showTrash||BASE.includes(cur);
+  $("dt").hidden=$("rt").hidden=showTrash;
   $("tb").textContent="Корзина"+(trash.length?" · "+trash.length:"");$("tb").setAttribute("aria-pressed",showTrash);$("f").hidden=showTrash;
   $("sr").hidden=showTrash;
   if(showTrash){renderTrash();return}
@@ -295,12 +300,13 @@ $("bf").onchange=async()=>{
   let list;try{const j=JSON.parse(await f.text());list=j&&j.app==="vse-o-nei"&&Array.isArray(j.notes)?j.notes:null}catch(e){}
   if(!list){fail("Это не копия приложения.");return}
   const sig=n=>[n.cat,n.sub||"",n.text||"",n.section?1:0].join("\u0001"),have=new Set(all.map(sig));
-  let add=0;const okTabs=new Set(CATS.map(c=>c.toLowerCase()));
-  list=[...list.filter(n=>n&&n.tabDef),...list.filter(n=>!(n&&n.tabDef))];
+  let add=0;const okTabs=new Set(CATS.map(c=>c.toLowerCase())),seenHide=new Set();
+  list=[...list.filter(n=>n&&n.tabHide),...list.filter(n=>n&&n.tabDef),...list.filter(n=>!(n&&(n.tabDef||n.tabHide)))];
   try{for(const n of list){
     if(n&&n.tabDef===true&&typeof n.name==="string"&&n.name.trim()){const nmv=n.name.trim().slice(0,30);
-      if(!okTabs.has(nmv.toLowerCase())){okTabs.add(nmv.toLowerCase());await col.add({tabDef:true,name:nmv,ts:Number(n.ts)||Date.now()});add++}continue}
-    if(!n||!okTabs.has(String(n.cat).toLowerCase())||have.has(sig(n)))continue;
+      if(!okTabs.has(nmv.toLowerCase())){okTabs.add(nmv.toLowerCase());const d={tabDef:true,name:nmv,ts:Number(n.ts)||Date.now()};if(Number.isInteger(n.slot))d.slot=n.slot;await col.add(d);add++}continue}
+    if(n&&n.tabHide===true&&typeof n.name==="string"){if(!hiddenTabs().has(n.name)&&!seenHide.has(n.name)){seenHide.add(n.name);okTabs.delete(n.name.toLowerCase());await col.add({tabHide:true,name:n.name,ts:Number(n.ts)||Date.now()});add++}continue}
+    if(!n||typeof n.cat!=="string"||!(okTabs.has(n.cat.toLowerCase())||n.del===true)||have.has(sig(n)))continue;
     const d={cat:n.cat,ts:Number(n.ts)||Date.now()};
     if(typeof n.sub==="string"&&n.sub)d.sub=n.sub;
     if(typeof n.text==="string")d.text=n.text.slice(0,2000);
@@ -317,9 +323,13 @@ const mkTab=async()=>{const name=$("tn").value.trim();if(!name)return;
   $("tn").value="";$("nt").hidden=true;showTrash=false;want=name;render()};
 $("tok").onclick=mkTab;$("tn").onkeydown=e=>{if(e.key==="Enter")mkTab()};
 async function delTab(){
-  const live=all.filter(n=>n.cat===cur&&!n.del);
-  try{await Promise.all([...live.map(n=>col.doc(n.id).update({del:true,delAt:Date.now()})),...all.filter(n=>n.tabDef&&n.name===cur).map(n=>col.doc(n.id).delete())])}catch(e){fail("Не удалось удалить вкладку.");return}
-  $("tc").hidden=true;cur=BASE[0];render()}
+  if(CATS.length<=1){fail("Нельзя удалить последнюю вкладку.");$("tc").hidden=true;return}
+  const old=cur,live=all.filter(n=>n.cat===old&&!n.del),isBase=BASE.includes(old)&&!hiddenTabs().has(old);
+  const writes=[...live.map(n=>()=>col.doc(n.id).update({del:true,delAt:Date.now()})),
+    ...(isBase?[()=>col.add({tabHide:true,name:old,ts:Date.now()})]:all.filter(n=>n.tabDef&&n.name===old).map(n=>()=>col.doc(n.id).delete()))];
+  try{await Promise.all(writes.map(w=>w()))}
+  catch(e){fail("Не удалось удалить вкладку.");return}
+  $("tc").hidden=true;cur="";render()}
 $("dt").onclick=()=>{
   const live=all.filter(n=>n.cat===cur&&!n.del);
   if(!live.length){delTab();return}
@@ -330,7 +340,12 @@ $("rt").onclick=()=>{$("rv").value=cur;$("rn").hidden=!$("rn").hidden;if(!$("rn"
 const renTab=async()=>{const v=$("rv").value.trim().slice(0,30);if(!v)return;
   if(v===cur){$("rn").hidden=true;return}
   if(CATS.some(c=>c.toLowerCase()===v.toLowerCase()&&c!==cur)){fail("Вкладка с таким названием уже есть.");return}
-  try{await Promise.all(all.filter(n=>n.cat===cur||(n.tabDef&&n.name===cur)).map(n=>col.doc(n.id).update(n.tabDef?{name:v}:{cat:v})))}catch(e){fail("Не удалось переименовать вкладку.");return}
+  const old=cur,isBase=BASE.includes(old)&&!hiddenTabs().has(old);
+  const writes=[...all.filter(n=>n.cat===old).map(n=>()=>col.doc(n.id).update({cat:v})),
+    ...(isBase?[()=>col.add({tabDef:true,name:v,slot:BASE.indexOf(old),ts:Date.now()}),()=>col.add({tabHide:true,name:old,ts:Date.now()})]:all.filter(n=>n.tabDef&&n.name===old).map(n=>()=>col.doc(n.id).update({name:v})))];
+  want=v;
+  try{await Promise.all(writes.map(w=>w()))}
+  catch(e){fail("Не удалось переименовать вкладку.");return}
   $("rn").hidden=true;want=v;render()};
 $("rok").onclick=renTab;$("rv").onkeydown=e=>{if(e.key==="Enter")renTab()};
 try{$("so").value=localStorage.getItem("vse-sort")||"old"}catch(e){}
