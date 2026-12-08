@@ -1,0 +1,407 @@
+<title>Всё о ней</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: одна колонка — форма сверху, ниже секции по категориям */
+:root{--bg:#f6f4f7;--surface:#fff;--fg:#221d26;--muted:#6f6676;--line:#e3dde8;--accent:#b0305f;--accent-fg:#fff;--chip:#efe9f3;--danger:#b3261e;
+--font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17131a;--surface:#221c27;--fg:#f1ecf4;--muted:#a79db0;--line:#35293c;--accent:#e0709a;--accent-fg:#17131a;--chip:#2e2535;--danger:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17131a;--surface:#221c27;--fg:#f1ecf4;--muted:#a79db0;--line:#35293c;--accent:#e0709a;--accent-fg:#17131a;--chip:#2e2535;--danger:#ff8a80;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--font);padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.6rem;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.9rem}
+form{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+button{font:inherit;border:0;border-radius:8px;box-sizing:border-box;min-height:44px;padding:0 16px;background:var(--accent);color:var(--accent-fg);cursor:pointer}
+.row{display:flex;gap:8px;align-items:stretch}
+.row input[type=text],li input{flex:1;min-width:0;box-sizing:border-box;height:44px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+button.tab{background:var(--chip);color:var(--fg);min-height:0;padding:8px 14px;border-radius:999px;font-size:.9rem}
+button.tab[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.tab small{opacity:.7;margin-left:4px}
+.row{flex-wrap:wrap}
+#s{flex:1 1 130px}#t{flex:2 1 180px}
+#list{display:flex;flex-direction:column;gap:18px}
+.grp{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.grp.plain{border:0;background:none;overflow:visible}
+.grp h3{margin:0;padding:2px 6px 2px 2px;font-size:1rem}
+.chev{color:var(--accent);width:1em}
+.cnt{margin-left:auto;background:var(--chip);color:var(--muted);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:500}
+.gbody{display:flex;flex-direction:column;gap:10px;padding:12px;border-top:1px solid var(--line);background:var(--bg)}
+.plain .gbody{padding:0;border:0}
+.thead{font-size:1.1rem;margin:0 0 4px}
+.where{display:block;color:var(--muted);font-size:.8rem}
+li .acts{flex:1 1 100%}
+.lock{max-width:360px;margin:10vh auto 0}
+.pw{box-sizing:border-box;width:100%;height:44px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.err{color:var(--danger);font-size:.9rem;min-height:1.3em}
+.foot{margin-top:8px}
+.grp h3 input{flex:1;min-width:0;box-sizing:border-box;height:36px;margin-left:8px;font:inherit;font-size:.95rem;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+button.mini.okm{background:var(--accent);color:var(--accent-fg)}
+#q{flex:1 1 180px;min-width:0;box-sizing:border-box;height:44px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+#so{box-sizing:border-box;height:44px;font:inherit;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.confirm{display:flex;flex-direction:column;gap:10px;padding:12px;border-top:1px solid var(--line);background:var(--chip)}
+button.mini.danger{background:none;color:var(--danger);border:1px solid var(--danger)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+button.mini{min-height:34px;padding:0 12px;border-radius:999px;background:var(--chip);color:var(--fg);font-size:.85rem}
+.movep{display:flex;flex-direction:column;gap:6px}
+.movep label{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.movep small{margin-left:auto;color:var(--muted);white-space:nowrap}
+.movep input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.movep button{align-self:flex-start;min-height:36px}
+li{flex-wrap:wrap}
+.grp h3 button.fold{flex:1;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;color:var(--fg);font-size:1rem;font-weight:600;text-align:left;border-radius:10px}
+.grp h3 button.fold:hover{background:var(--chip)}
+li span[role=button]{cursor:pointer}
+.has{margin-left:8px;color:var(--accent);font-size:.75rem}
+.detail{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.detail textarea{width:100%;box-sizing:border-box;min-height:96px;resize:vertical;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.drow{display:flex;align-items:center;gap:12px}
+.drow button{min-height:36px;padding:0 14px;font-size:.9rem}
+.saved{color:var(--muted);font-size:.85rem}
+li.edit{flex-wrap:wrap}
+li.edit input{flex:1 1 120px}
+[hidden]{display:none!important}
+#nn,#tn,#rv{flex:1;min-width:0;box-sizing:border-box;height:44px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.grp h3{display:flex;align-items:center;gap:8px}
+.grp h3 button{background:none;color:var(--muted);min-height:28px;padding:0 6px;font-size:1rem}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section h2{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+li{display:flex;gap:8px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+li span{flex:1;min-width:0;overflow-wrap:anywhere}
+li{align-items:center}
+li button{background:none;color:var(--muted);padding:0 8px;min-height:36px;font-size:1.1rem;line-height:1}
+li button.ok{background:var(--accent);color:var(--accent-fg);font-size:.9rem}
+li input{height:36px}
+.empty{color:var(--muted);font-size:.9rem}
+#status{color:var(--muted);font-size:.85rem}
+</style>
+<form id="lf" class="lock" hidden>
+  <h1 id="lt">Введи пароль</h1>
+  <p class="sub" id="ls"></p>
+  <input class="pw" id="p1" type="password" placeholder="Пароль" required>
+  <input class="pw" id="p2" type="password" autocomplete="new-password" placeholder="Повтори пароль" hidden>
+  <div id="le" class="err" role="alert"></div>
+  <button id="lb">Войти</button>
+  <div class="acts"><button type="button" id="lc" class="mini" hidden>Отмена</button><button type="button" id="lq" class="mini">Забыл пароль</button></div>
+  <div id="forgot" class="confirm" hidden><div id="ft"></div><div class="acts"><button type="button" id="fr" class="mini danger">Сбросить пароль</button></div></div>
+</form>
+<main id="app" hidden>
+  <div><h1>Всё о ней</h1><p class="sub">Что любит, что не любит, чего хочет. Нажми на запись, чтобы добавить заметку.</p></div>
+  <nav class="tabs" id="cats" aria-label="Разделы"></nav>
+  <div class="tabs"><button type="button" id="rt" class="tab" hidden>Переименовать вкладку</button><button type="button" id="dt" class="tab" hidden>Удалить вкладку</button><button type="button" id="nb" class="tab">+ Создать раздел</button><button type="button" id="xb" class="tab">Экспорт в Excel</button><button type="button" id="tb" class="tab">Корзина</button></div>
+  <div class="row" id="nt" hidden><input id="tn" type="text" maxlength="30" placeholder="Название вкладки" autocomplete="off"><button type="button" id="tok">Создать</button></div>
+  <div class="row" id="rn" hidden><input id="rv" type="text" maxlength="30" placeholder="Новое название вкладки" autocomplete="off"><button type="button" id="rok">Сохранить</button></div>
+  <div id="tc" class="confirm" hidden></div>
+  <div class="row" id="ns" hidden><input id="nn" type="text" placeholder="Название раздела" autocomplete="off"><button type="button" id="nok">Создать</button></div>
+  <form id="f">
+    <div class="row"><input id="s" type="text" list="subs" placeholder="Раздел" autocomplete="off"><datalist id="subs"></datalist><input id="t" type="text" placeholder="Что записать" autocomplete="off" required><button>Добавить</button></div>
+  </form>
+  <div class="row" id="sr"><input id="q" type="search" placeholder="Поиск по записям этой вкладки" autocomplete="off"><select id="so" aria-label="Порядок"><option value="old">Сначала старые</option><option value="new">Сначала новые</option><option value="az">По алфавиту</option></select></div>
+  <div id="status">Загрузка…</div>
+  <div id="list"></div>
+  <div class="acts foot"><button type="button" id="lk" class="mini">Заблокировать</button><button type="button" id="cp" class="mini">Сменить пароль</button></div>
+  <div class="acts"><button type="button" id="bk" class="mini">Сохранить копию записей</button><button type="button" id="ld" class="mini">Загрузить копию</button><input id="bf" type="file" accept=".json,application/json" hidden></div>
+</main>
+<script>
+const BASE=["Любит","Не любит","Виды свиданий","Идеи подарков","Важные даты","Другое"];
+let CATS=[...BASE],want=null;
+const $=id=>document.getElementById(id);
+let fold=new Set();try{fold=new Set(JSON.parse(localStorage.getItem("vse-fold")||"[]"))}catch(e){}
+let isLocal=false,all=[],trash=[],showTrash=false,confirmClear=false,notes=[],col=null,cur=BASE[0],editing=null,moveFor=null,delFor=null,renFor=null,openId=null,savedId=null;
+const fail=m=>{$("status").textContent=m};
+const mini=(t,fn,cls)=>{const b=document.createElement("button");b.type="button";b.className="mini"+(cls?" "+cls:"");b.textContent=t;b.onclick=fn;return b};
+function picker(list,btnText,apply){
+  const pn=document.createElement("div"),go=document.createElement("button");pn.className="movep";
+  for(const n of list){const l=document.createElement("label"),c=document.createElement("input"),t=document.createElement("span"),sm=document.createElement("small");
+    c.type="checkbox";c.value=n.id;t.textContent=n.text;sm.textContent=n.sub||"Без раздела";l.append(c,t,sm);pn.append(l)}
+  go.type="button";go.textContent=btnText;
+  go.onclick=async()=>{const ids=[...pn.querySelectorAll("input:checked")].map(c=>c.value);if(!ids.length)return;
+    try{await Promise.all(ids.map(apply))}catch(e){fail("Не удалось перенести");return}
+    moveFor=null;render()};
+  pn.append(go);return pn}
+async function wipe(recs,marks,keep){
+  const D=n=>col.doc(n.id).update({del:true,delAt:Date.now()});
+  try{await Promise.all([...recs.map(n=>keep?col.doc(n.id).update({sub:""}):D(n)),...marks.map(D)])}
+  catch(e){fail("Не удалось удалить раздел");return}
+  delFor=null;render()}
+function renderTrash(){
+  const list=$("list");list.textContent="";
+  const h=document.createElement("h2");h.className="thead";h.textContent="Корзина";list.append(h);
+  if(!trash.length){const e=document.createElement("div");e.className="empty";e.textContent="Корзина пуста. Сюда попадает всё, что ты удаляешь.";list.append(e);return}
+  const run=async(fn,msg)=>{try{await fn()}catch(e){fail(msg);return}render()};
+  const ul=document.createElement("ul");
+  for(const n of [...trash].sort((a,b)=>(b.delAt||0)-(a.delAt||0))){
+    const li=document.createElement("li"),sp=document.createElement("span"),sm=document.createElement("small"),r=document.createElement("div");
+    sp.textContent=n.section?"Раздел «"+n.sub+"»":n.text;
+    sm.className="where";sm.textContent=n.cat+(!n.section&&n.sub?" · "+n.sub:"");sp.append(sm);
+    r.className="acts";
+    r.append(mini("Восстановить",()=>run(async()=>{if(n.cat&&!CATS.includes(n.cat))await col.add({tabDef:true,name:n.cat,ts:Date.now()});await col.doc(n.id).update({del:false})},"Не удалось восстановить")),
+             mini("Удалить навсегда",()=>run(()=>col.doc(n.id).delete(),"Не удалось удалить"),"danger"));
+    li.append(sp,r);ul.append(li)}
+  list.append(ul);
+  if(!confirmClear){const c=document.createElement("div");c.className="acts";c.append(mini("Очистить корзину",()=>{confirmClear=true;render()},"danger"));list.append(c)}
+  else{const c=document.createElement("div"),t=document.createElement("div"),r=document.createElement("div");
+    c.className="confirm";r.className="acts";t.textContent="Удалить навсегда всё из корзины ("+trash.length+")? Вернуть будет нельзя.";
+    r.append(mini("Да, очистить",()=>{confirmClear=false;run(()=>Promise.all(trash.map(n=>col.doc(n.id).delete())),"Не удалось очистить")},"danger"),mini("Отмена",()=>{confirmClear=false;render()}));
+    c.append(t,r);list.append(c)}}
+function render(){
+  notes=all.filter(n=>!n.del);trash=all.filter(n=>n.del);
+  CATS=[...BASE];for(const n of all)if(n.tabDef&&!n.del&&typeof n.name==="string"&&!CATS.some(c=>c.toLowerCase()===n.name.toLowerCase()))CATS.push(n.name);
+  if(want&&CATS.includes(want)){cur=want;want=null}
+  if(!CATS.includes(cur))cur=CATS[0];
+  const tabs=$("cats");tabs.textContent="";
+  for(const c of CATS){const b=document.createElement("button"),k=document.createElement("small");
+    b.type="button";b.className="tab";b.setAttribute("aria-pressed",!showTrash&&c===cur);b.append(c,k);
+    k.textContent=notes.filter(n=>n.cat===c&&!n.section).length||"";
+    b.onclick=()=>{cur=c;showTrash=false;$("s").value="";$("ns").hidden=true;$("nt").hidden=true;$("rn").hidden=true;$("tc").hidden=true;$("q").value="";render()};tabs.append(b)}
+  const plus=document.createElement("button");plus.type="button";plus.className="tab";plus.textContent="+";plus.title="Новая вкладка";plus.setAttribute("aria-label","Новая вкладка");
+  plus.onclick=()=>{$("nt").hidden=!$("nt").hidden;if(!$("nt").hidden)$("tn").focus()};tabs.append(plus);
+  $("dt").hidden=$("rt").hidden=showTrash||BASE.includes(cur);
+  $("tb").textContent="Корзина"+(trash.length?" · "+trash.length:"");$("tb").setAttribute("aria-pressed",showTrash);$("f").hidden=showTrash;
+  $("sr").hidden=showTrash;
+  if(showTrash){renderTrash();return}
+  $("sr").hidden=false;
+  const q=$("q").value.trim().toLowerCase(),all_=notes.filter(n=>n.cat===cur);
+  const hit=n=>["text","note","sub"].some(k=>(n[k]||"").toLowerCase().includes(q));
+  const items=q?all_.filter(n=>!n.section&&hit(n)):all_;
+  const cmp=$("so").value==="new"?(a,b)=>(b.ts||0)-(a.ts||0):$("so").value==="az"?(a,b)=>(a.text||"").localeCompare(b.text||"","ru"):null;
+  const groups=new Map();
+  for(const n of items){const g=n.sub||"";if(!groups.has(g))groups.set(g,{recs:[],marks:[]});groups.get(g)[n.section?"marks":"recs"].push(n)}
+  $("subs").textContent="";
+  if(cmp)for(const v of groups.values())v.recs.sort(cmp);
+  for(const g of new Set(all_.map(n=>n.sub||"")))if(g){const o=document.createElement("option");o.value=g;$("subs").append(o)}
+  const list=$("list");list.textContent="";
+  if(!groups.size){const p=document.createElement("div");p.className="empty";p.textContent=q?"Ничего не найдено по запросу «"+$("q").value.trim()+"»":"В разделе «"+cur+"» пока пусто";list.append(p);return}
+  const names=[...groups.keys()].sort((x,y)=>(x?1:0)-(y?1:0));
+  for(const g of names){
+    const {recs,marks}=groups.get(g);
+    const grp=document.createElement("div");
+    const hdr=g||names.length>1,key=cur+"|"+g,isOpen=!hdr||!!q||!fold.has(key);
+    grp.className="grp"+(hdr?"":" plain");
+    if(hdr){const h=document.createElement("h3"),f=document.createElement("button"),ch=document.createElement("span"),nm=document.createElement("span"),ct=document.createElement("span");
+      f.type="button";f.className="fold";f.setAttribute("aria-expanded",isOpen);
+      ch.className="chev";ch.textContent=isOpen?"▾":"▸";nm.textContent=g||"Без раздела";ct.className="cnt";ct.textContent=recs.length;
+      f.append(ch,nm,ct);
+      f.onclick=()=>{isOpen?fold.add(key):fold.delete(key);try{localStorage.setItem("vse-fold",JSON.stringify([...fold]))}catch(e){}render()};
+      if(g&&renFor===key){
+        const inp=document.createElement("input"),ok=mini("Сохранить",null,"okm"),no=mini("Отмена",()=>{renFor=null;render()});
+        inp.value=g;inp.maxLength=60;inp.setAttribute("aria-label","Новое название раздела");
+        const done=async()=>{const v=inp.value.trim();
+          if(v&&v!==g){
+            try{await Promise.all(all.filter(n=>n.cat===cur&&(n.sub||"")===g).map(n=>col.doc(n.id).update({sub:v})))}catch(e){fail("Не удалось переименовать раздел.");return}
+            if(fold.has(key)){fold.delete(key);fold.add(cur+"|"+v);try{localStorage.setItem("vse-fold",JSON.stringify([...fold]))}catch(e){}}}
+          renFor=null;render()};
+        ok.onclick=done;inp.onkeydown=e=>{if(e.key==="Enter")done();if(e.key==="Escape"){renFor=null;render()}};
+        h.append(inp,ok,no);setTimeout(()=>{inp.focus();inp.select()},0)}
+      else{h.append(f);
+        if(g){const ed=document.createElement("button");ed.type="button";ed.textContent="✎";ed.title="Переименовать раздел";ed.setAttribute("aria-label","Переименовать раздел");
+          ed.onclick=()=>{renFor=key;render()};h.append(ed)}}
+      if(g&&renFor!==key){const x=document.createElement("button");x.type="button";x.textContent="×";x.title="Удалить раздел";x.setAttribute("aria-label","Удалить раздел");
+        x.onclick=()=>{if(recs.length){delFor=delFor===key?null:key;render()}else wipe([],marks,true)};h.append(x)}
+      grp.append(h)}
+    if(g&&delFor===key&&recs.length){const c=document.createElement("div"),t=document.createElement("div"),r=document.createElement("div");
+      c.className="confirm";r.className="acts";t.textContent="Удалить раздел «"+g+"»? В нём записей: "+recs.length+".";
+      r.append(mini("Удалить раздел, записи оставить",()=>wipe(recs,marks,true)),mini("Удалить вместе с записями",()=>wipe(recs,marks,false),"danger"),mini("Отмена",()=>{delFor=null;render()}));
+      c.append(t,r);grp.append(c)}
+    if(!isOpen){list.append(grp);continue}
+    const body=document.createElement("div");body.className="gbody";grp.append(body);
+    if(!recs.length){const e=document.createElement("div");e.className="empty";e.textContent="Пока пусто. Добавь запись или перенеси уже созданные.";body.append(e)}
+    if(g){
+      const act=document.createElement("div"),others=all_.filter(n=>!n.section&&(n.sub||"")!==g);
+      act.className="acts";
+      act.append(mini("+ Новая запись",()=>{$("s").value=g;$("t").focus();$("t").scrollIntoView({block:"center"})}));
+      if(others.length)act.append(mini("Перенести созданные записи",()=>{moveFor=moveFor===key?null:key;render()}));
+      if(recs.length)act.append(mini("Вынести записи из раздела",()=>{moveFor=moveFor===key+"|out"?null:key+"|out";render()}));
+      body.append(act);
+      if(moveFor===key&&others.length)body.append(picker(others,"Перенести в «"+g+"»",id=>col.doc(id).update({sub:g})));
+      if(moveFor===key+"|out"&&recs.length)body.append(picker(recs,"Вынести в «Без раздела»",id=>col.doc(id).update({sub:""})))}
+    const ul=document.createElement("ul");
+    for(const n of recs){const li=document.createElement("li");
+      if(n.id===editing){
+        const si=document.createElement("input"),inp=document.createElement("input"),ok=document.createElement("button"),no=document.createElement("button");
+        li.className="edit";si.value=n.sub||"";si.placeholder="Раздел";si.setAttribute("aria-label","Раздел");
+        inp.value=n.text;inp.setAttribute("aria-label","Текст записи");
+        ok.textContent="Сохранить";ok.className="ok";no.textContent="Отмена";
+        const done=async()=>{const t=inp.value.trim(),sv=si.value.trim();
+          if(t&&(t!==n.text||sv!==(n.sub||""))){try{await col.doc(n.id).update({text:t,sub:sv})}catch(e){$("status").textContent="Не удалось сохранить";return}}
+          editing=null;render()};
+        ok.onclick=done;no.onclick=()=>{editing=null;render()};
+        for(const i of [si,inp])i.onkeydown=e=>{if(e.key==="Enter")done();if(e.key==="Escape"){editing=null;render()}};
+        li.append(si,inp,ok,no);ul.append(li);setTimeout(()=>inp.focus(),0);continue}
+      const sp=document.createElement("span"),ed=document.createElement("button"),b=document.createElement("button");
+      sp.textContent=n.text;sp.setAttribute("role","button");sp.tabIndex=0;sp.setAttribute("aria-expanded",n.id===openId);
+      if(n.note){const t=document.createElement("small");t.className="has";t.textContent="есть заметка";sp.append(t)}
+      const tog=()=>{openId=openId===n.id?null:n.id;savedId=null;render()};
+      sp.onclick=tog;sp.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tog()}};
+      ed.textContent="✎";ed.title="Изменить";ed.setAttribute("aria-label","Изменить");ed.onclick=()=>{editing=n.id;render()};
+      b.textContent="×";b.title="Удалить";b.setAttribute("aria-label","Удалить");
+      b.onclick=()=>col.doc(n.id).update({del:true,delAt:Date.now()}).catch(()=>fail("Не удалось удалить"));
+      li.append(sp,ed,b);
+      if(n.id===openId){
+        const d=document.createElement("div"),ta=document.createElement("textarea"),sv=document.createElement("button"),ok=document.createElement("span");
+        d.className="detail";ta.value=n.note||"";ta.placeholder="Твоя заметка: детали, впечатления, что запомнилось…";ta.setAttribute("aria-label","Заметка к записи");
+        sv.type="button";sv.textContent="Сохранить заметку";sv.className="ok";
+        sv.onclick=async()=>{try{await col.doc(n.id).update({note:ta.value.trim()})}catch(e){$("status").textContent="Не удалось сохранить заметку";return}savedId=n.id;render()};
+        ok.className="saved";ok.textContent=savedId===n.id?"Сохранено":"";
+        const r=document.createElement("div");r.className="drow";r.append(sv,ok);d.append(ta,r);li.append(d);
+        if(savedId!==n.id)setTimeout(()=>ta.focus(),0)}
+      ul.append(li)}
+    if(recs.length)body.append(ul);list.append(grp)}}
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=-1;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return(c^-1)>>>0};
+function zip(files){ // shortcut: files stored uncompressed, fine for a few KB of text
+  const enc=new TextEncoder(),u16=n=>[n&255,n>>8&255],u32=n=>[n&255,n>>8&255,n>>16&255,n>>>24&255],out=[],cen=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),d=enc.encode(f.data),c=crc(d),L=u32(d.length);
+    const h=[0x50,0x4b,3,4,20,0,0,0,0,0,0,0,0x21,0,...u32(c),...L,...L,...u16(nm.length),0,0];
+    out.push(new Uint8Array(h),nm,d);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,0,0,0,0,0,0x21,0,...u32(c),...L,...L,...u16(nm.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),nm);
+    off+=h.length+nm.length+d.length}
+  const cs=cen.reduce((a,x)=>a+x.length,0);
+  return new Blob([...out,...cen,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+const esc=v=>String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cell=v=>'<c t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>';
+function xlsx(){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',R="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const used=new Set(),nm=c=>{const b=c.replace(/[\[\]:*?\/\\]/g," ").trim().slice(0,31)||"Лист";let r=b,i=2;while(used.has(r.toLowerCase()))r=b.slice(0,28)+" "+i++;used.add(r.toLowerCase());return r};
+  const sheets=CATS.map(c=>[c,notes.filter(n=>n.cat===c&&!n.section)]).filter(x=>x[1].length).map(([c,i])=>[nm(c),i]);
+  if(!sheets.length)return null;
+  const files=[
+    {name:"[Content_Types].xml",data:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>'},
+    {name:"_rels/.rels",data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:"xl/workbook.xml",data:X+'<workbook '+NS+' xmlns:r="'+R+'"><sheets>'+sheets.map((s,i)=>'<sheet name="'+esc(s[0])+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>'},
+    {name:"xl/_rels/workbook.xml.rels",data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+R+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'</Relationships>'}];
+  sheets.forEach(([,items],i)=>{
+    const order=[...new Set(items.map(n=>n.sub||""))],rows=[["Раздел","Запись","Заметка"],...order.flatMap(g=>items.filter(n=>(n.sub||"")===g).map(n=>[g,n.text,n.note||""]))];
+    files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",data:X+'<worksheet '+NS+'><cols><col min="1" max="1" width="22" customWidth="1"/><col min="2" max="2" width="50" customWidth="1"/><col min="3" max="3" width="60" customWidth="1"/></cols><sheetData>'+rows.map(r=>'<row>'+r.map(cell).join("")+'</row>').join("")+'</sheetData></worksheet>'})});
+  return zip(files)}
+let dl=null;(async()=>{try{dl=window.claude?await claude.use("downloads"):null}catch(e){}})();
+async function saveFile(blob,filename){
+  if(dl)await dl.save({filename,data:blob});
+  else if(window.claude)throw{code:"nodl"};
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+  $("status").textContent="Файл готов: "+filename}
+const saveErr=e=>{$("status").textContent=e&&e.code==="declined"?"Скачивание отменено.":e&&e.code==="nodl"?"В этом окне скачивание недоступно. Открой страницу в браузере.":"Не удалось скачать файл."};
+$("xb").onclick=async()=>{
+  const blob=xlsx();if(!blob){$("status").textContent="Пока нечего экспортировать.";return}
+  try{await saveFile(blob,"vse-o-nei.xlsx")}catch(e){saveErr(e)}};
+$("bk").onclick=async()=>{
+  if(!all.length){$("status").textContent="Пока нечего сохранять.";return}
+  try{await saveFile(new Blob([JSON.stringify({app:"vse-o-nei",v:1,notes:all})],{type:"application/json"}),"vse-o-nei-copy.json")}catch(e){saveErr(e)}};
+$("ld").onclick=()=>$("bf").click();
+$("bf").onchange=async()=>{
+  const f=$("bf").files[0];$("bf").value="";if(!f)return;
+  if(!col){fail("Хранилище ещё не загрузилось. Подожди пару секунд и повтори.");return}
+  let list;try{const j=JSON.parse(await f.text());list=j&&j.app==="vse-o-nei"&&Array.isArray(j.notes)?j.notes:null}catch(e){}
+  if(!list){fail("Это не копия приложения.");return}
+  const sig=n=>[n.cat,n.sub||"",n.text||"",n.section?1:0].join("\u0001"),have=new Set(all.map(sig));
+  let add=0;const okTabs=new Set(CATS.map(c=>c.toLowerCase()));
+  list=[...list.filter(n=>n&&n.tabDef),...list.filter(n=>!(n&&n.tabDef))];
+  try{for(const n of list){
+    if(n&&n.tabDef===true&&typeof n.name==="string"&&n.name.trim()){const nmv=n.name.trim().slice(0,30);
+      if(!okTabs.has(nmv.toLowerCase())){okTabs.add(nmv.toLowerCase());await col.add({tabDef:true,name:nmv,ts:Number(n.ts)||Date.now()});add++}continue}
+    if(!n||!okTabs.has(String(n.cat).toLowerCase())||have.has(sig(n)))continue;
+    const d={cat:n.cat,ts:Number(n.ts)||Date.now()};
+    if(typeof n.sub==="string"&&n.sub)d.sub=n.sub;
+    if(typeof n.text==="string")d.text=n.text.slice(0,2000);
+    if(typeof n.note==="string"&&n.note)d.note=n.note.slice(0,10000);
+    if(n.section===true)d.section=true;
+    if(n.del===true){d.del=true;d.delAt=Number(n.delAt)||Date.now()}
+    have.add(sig(n));await col.add(d);add++}}
+  catch(e){fail("Загружено записей: "+add+". Дальше загрузка остановилась с ошибкой.");return}
+  fail(add?"Загружено записей: "+add:"Новых записей нет, всё это уже есть.")};
+const mkTab=async()=>{const name=$("tn").value.trim();if(!name)return;
+  if(!col){fail("Хранилище ещё не загрузилось. Подожди пару секунд и повтори.");return}
+  if(CATS.some(c=>c.toLowerCase()===name.toLowerCase())){fail("Вкладка с таким названием уже есть.");return}
+  try{await col.add({tabDef:true,name,ts:Date.now()})}catch(e){fail("Не удалось создать вкладку.");return}
+  $("tn").value="";$("nt").hidden=true;showTrash=false;want=name;render()};
+$("tok").onclick=mkTab;$("tn").onkeydown=e=>{if(e.key==="Enter")mkTab()};
+async function delTab(){
+  const live=all.filter(n=>n.cat===cur&&!n.del);
+  try{await Promise.all([...live.map(n=>col.doc(n.id).update({del:true,delAt:Date.now()})),...all.filter(n=>n.tabDef&&n.name===cur).map(n=>col.doc(n.id).delete())])}catch(e){fail("Не удалось удалить вкладку.");return}
+  $("tc").hidden=true;cur=BASE[0];render()}
+$("dt").onclick=()=>{
+  const live=all.filter(n=>n.cat===cur&&!n.del);
+  if(!live.length){delTab();return}
+  const c=$("tc"),t=document.createElement("div"),r=document.createElement("div");c.textContent="";r.className="acts";
+  t.textContent="Удалить вкладку «"+cur+"»? В ней записей и разделов: "+live.length+". Они уйдут в корзину, оттуда их можно вернуть.";
+  r.append(mini("Удалить вкладку",delTab,"danger"),mini("Отмена",()=>{c.hidden=true}));c.append(t,r);c.hidden=false};
+$("rt").onclick=()=>{$("rv").value=cur;$("rn").hidden=!$("rn").hidden;if(!$("rn").hidden)$("rv").focus()};
+const renTab=async()=>{const v=$("rv").value.trim().slice(0,30);if(!v)return;
+  if(v===cur){$("rn").hidden=true;return}
+  if(CATS.some(c=>c.toLowerCase()===v.toLowerCase()&&c!==cur)){fail("Вкладка с таким названием уже есть.");return}
+  try{await Promise.all(all.filter(n=>n.cat===cur||(n.tabDef&&n.name===cur)).map(n=>col.doc(n.id).update(n.tabDef?{name:v}:{cat:v})))}catch(e){fail("Не удалось переименовать вкладку.");return}
+  $("rn").hidden=true;want=v;render()};
+$("rok").onclick=renTab;$("rv").onkeydown=e=>{if(e.key==="Enter")renTab()};
+try{$("so").value=localStorage.getItem("vse-sort")||"old"}catch(e){}
+$("q").oninput=render;$("so").onchange=()=>{try{localStorage.setItem("vse-sort",$("so").value)}catch(e){}render()};
+$("tb").onclick=()=>{showTrash=!showTrash;confirmClear=false;render()};
+$("nb").onclick=()=>{$("ns").hidden=!$("ns").hidden;if(!$("ns").hidden)$("nn").focus()};
+const mk=async()=>{const name=$("nn").value.trim();if(!name)return;if(!col){$("status").textContent="Хранилище ещё не загрузилось. Подожди пару секунд и повтори.";return}
+  if(!notes.some(n=>n.cat===cur&&(n.sub||"")===name)){try{await col.add({cat:cur,sub:name,section:true,ts:Date.now()})}catch(e){$("status").textContent="Не удалось создать раздел";return}}
+  $("s").value=name;$("nn").value="";$("ns").hidden=true;$("t").focus()};
+$("nok").onclick=mk;$("nn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();mk()}};
+render();
+function useLocal(){
+  isLocal=true;
+  const K="vse-o-nei";$("status").textContent="Записи сохраняются только в этом браузере.";
+  try{all=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){all=[]}
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(all))}catch(e){$("status").textContent="Не удалось сохранить: браузер запретил хранилище"}};
+  col={add:async d=>{all.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),...d});save();render()},doc:id=>({delete:async()=>{all=all.filter(n=>n.id!==id);save();render()},update:async d=>{all=all.map(n=>n.id===id?{...n,...d}:n);save()}})};
+  render();
+  $("f").onsubmit=e=>{e.preventDefault();
+    const text=$("t").value.trim();if(!text)return;
+    all.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),cat:cur,sub:$("s").value.trim(),text,ts:Date.now()});
+    save();render();$("t").value=""};
+}
+(async()=>{
+  const db=window.claude?await claude.use("db"):null;
+  if(!db){useLocal();return}
+  col=db.collection("notes");
+  const timer=setTimeout(()=>$("status").textContent="Данные пока не загрузились, проверьте соединение.",10000);
+  col.onSnapshot(s=>{clearTimeout(timer);$("status").textContent="";
+    all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));render()},
+    e=>{clearTimeout(timer);$("status").textContent="Ошибка загрузки: "+e.code});
+  $("f").onsubmit=async e=>{e.preventDefault();
+    const text=$("t").value.trim();if(!text)return;
+    const cat=cur;
+    try{await col.add({cat,sub:$("s").value.trim(),text,ts:Date.now()});$("t").value=""}catch(err){$("status").textContent="Не удалось сохранить: "+err.code}};
+})();
+const PW="vse-pw";
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const unhex=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16));
+const kdf=async(pw,salt)=>hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:100000},await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]),256));
+const getPw=()=>{try{return JSON.parse(localStorage.getItem(PW))}catch(e){return null}};
+let lockMode="enter",armed=false;
+function unlock(){$("lf").hidden=true;$("app").hidden=false;$("p1").value=$("p2").value="";$("le").textContent=""}
+function showLock(mode,canCancel){
+  lockMode=mode;const set=mode==="set";armed=false;
+  $("app").hidden=true;$("lf").hidden=false;$("forgot").hidden=true;
+  $("lt").textContent=set?"Придумай пароль":"Введи пароль";
+  $("ls").textContent=set?"Минимум 4 символа. Пароль нельзя узнать, его можно только сбросить.":"Записи спрятаны до ввода пароля.";
+  $("p1").autocomplete=set?"new-password":"current-password";
+  $("p2").hidden=!set;$("lb").textContent=set?"Сохранить пароль":"Войти";
+  $("lc").hidden=!canCancel;$("lq").hidden=set;
+  $("p1").value=$("p2").value="";$("le").textContent="";$("p1").focus()}
+$("lf").onsubmit=async e=>{e.preventDefault();const pw=$("p1").value;
+  try{
+    if(lockMode==="set"){
+      if(pw.length<4){$("le").textContent="Пароль слишком короткий.";return}
+      if(pw!==$("p2").value){$("le").textContent="Пароли не совпадают.";return}
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      localStorage.setItem(PW,JSON.stringify({salt:hex(salt),hash:await kdf(pw,salt)}));unlock()}
+    else{const r=getPw();
+      if(r&&await kdf(pw,unhex(r.salt))===r.hash)unlock();
+      else{$("le").textContent="Неверный пароль.";$("p1").value="";$("p1").focus()}}
+  }catch(err){$("le").textContent="Не удалось проверить пароль."}};
+$("lq").onclick=()=>{armed=false;$("fr").textContent="Сбросить пароль";$("forgot").hidden=!$("forgot").hidden;
+  $("ft").textContent=isLocal?"Пароль не восстановить. Если сбросить, записи в этом браузере будут стёрты.":"Пароль не восстановить, но его можно сбросить. Записи в аккаунте Claude останутся."};
+$("fr").onclick=()=>{if(!armed){armed=true;$("fr").textContent="Точно сбросить? Нажми ещё раз";return}
+  try{localStorage.removeItem(PW);if(isLocal){localStorage.removeItem("vse-o-nei");localStorage.removeItem("vse-fold");all=[];fold=new Set();render()}}catch(e){}
+  showLock("set")};
+$("lk").onclick=()=>showLock(getPw()?"enter":"set");
+$("cp").onclick=()=>showLock("set",true);
+$("lc").onclick=()=>{$("lf").hidden=true;$("app").hidden=false};
+if(window.crypto&&crypto.subtle)showLock(getPw()?"enter":"set");
+else{$("app").hidden=false;$("status").textContent="Пароль в этом браузере недоступен."}
+</script>
